@@ -77,7 +77,48 @@ module task_pass_by_ref();
     $display("value of x is %d",x);
   end
 endmodule
-
-
  value of a is          50
 # KERNEL: value of x is 50
+
+
+                       ***example***
+
+
+module tb();
+  int a;
+  task change( input int a);
+     a++;
+    
+  endtask
+  
+  initial begin
+   #10; change(a);
+   #10; change(a);
+    #10;change(a);
+    $display("%0d",a);
+    
+  end
+endmodule
+// output 0 ...it is pass by same variable as module level and argument level ....for that we use automatic ref now
+
+
+module tb();
+  int a;
+  task automatic change( ref int a);
+     a++;
+    
+  endtask
+  
+  initial begin
+   #10; change(a);
+   #10; change(a);
+    #10;change(a);
+    $display("%0d",a);
+    
+  end
+endmodule
+
+// output is 3 for this code
+
+
+
