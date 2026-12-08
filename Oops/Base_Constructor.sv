@@ -69,4 +69,39 @@ endmodule
 
 
 # KERNEL: a=100 and b=100
-    
+
+tutorial code for super.new()  
+  the coding synatx is different....
+
+   module class_TOP( );
+ class base;
+ logic [31:0] data;
+ function new(logic [31:0] dataIn);
+ data = dataIn;
+ $display($stime,,, "new( ) from BASE Class: data=%h",
+ data);
+ endfunction
+ endclass : base
+ class ext extends base;
+ function new (logic [31:0] dataExt);
+ super.new(dataExt); //MUST call super.new
+ //MUST be the first statement
+ //pass dataExt to the base class constructor
+ $display($stime,,, "super.new from Extended class");
+ endfunction
+ endclass: ext
+ base base1;
+ ext ext1;
+ logic [31:0] data;
+ initial begin;
+ data = 'hf0f0_f0f0;
+ ext1 = new(data);
+ end
+ initial #10 $finish(2);
+endmodule
+
+L: ASDB file was created in location /home/runner/dataset.asdb
+# KERNEL:          0  new( ) from BASE Class: data=f0f0f0f0
+# KERNEL:          0  super.new from Extended class
+# RUNTIME: Info: RUNTIME_0068 testbench.sv (462): $finish called.
+# RUNTIME: Info: RUNTIME_0069 CPU time - 0.00s system + 0.00s user = 0.00s
