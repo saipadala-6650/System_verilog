@@ -5,7 +5,7 @@ and in this time we are going to assigned properties values like p1.addr=10 and 
 for changing property values we again create one more object using handle p2 and then agian assign the values ......
   base constructor comes where in this situation to initialize the objects directly implicit and execute the constructor.....*/
     
-    
+    A constructor can be local or protected, but never virtual or static
 
 class packet;
   int addr;
