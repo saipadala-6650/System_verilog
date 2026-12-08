@@ -1,0 +1,72 @@
+/     *** Base constructor Concept***
+
+/*Generally we want to create a class and handle and object ....in class properties the values assigned 0 when we create object like p1=new();....
+and in this time we are going to assigned properties values like p1.addr=10 and p1.data=20and so on....
+for changing property values we again create one more object using handle p2 and then agian assign the values ......
+  base constructor comes where in this situation to initialize the objects directly implicit and execute the constructor.....*/
+    
+    
+
+class packet;
+  int addr;
+  int data;
+  
+  function new(int a,int b);
+    addr=a;
+    data=b;
+  endfunction
+endclass
+
+module tb();
+  packet p1;
+  initial begin
+    p1=new(100,200);
+   
+    $display("addr=%0d and data=%0d", p1.addr,p1.data);
+  end
+endmodule
+
+# KERNEL: addr=100 and data=200
+
+
+                  //   ***chain_Constructor***
+
+/*the constructor is touches the inherited concept where the keyword 
+  super.new() is used to initialize the parent class in child class */
+
+
+class parent;
+  int a;
+  function new(int data);
+    a=data;
+    $display("parent class executed");
+  endfunction
+endclass
+
+class child extends parent;
+  int b;
+  //int data;
+  function new(int addr);
+    super.new(addr);
+    b=addr;
+ 
+    $display("child extends executed");
+  endfunction
+endclass
+
+module tb();
+  
+  parent p1;
+  child c1;
+  
+  initial begin
+    p1=new(50);
+    c1=new(100);
+    
+    $display("a=%0d and b=%0d",c1.a,c1.b);
+  end
+endmodule
+
+
+# KERNEL: a=100 and b=100
+    
