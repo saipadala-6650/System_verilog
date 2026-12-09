@@ -1,5 +1,6 @@
-/                *** casting ***
-
+//              *** casting ***
+//          *** Dynamic casting*** 
+// syntax $cast(destination,source);
 
 class parent;
   
