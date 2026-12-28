@@ -156,6 +156,8 @@ class generator;
   transaction trans; 
   
   mailbox #(transaction) gen2drv;
+     //- #(transaction) – Specifies that this mailbox can transfer only transaction objects (type parameter).
+     //- gen2drv – Handle name that refers to a mailbox object.
   
      function new(mailbox #(transaction) mbx);  
     gen2drv=mbx;
