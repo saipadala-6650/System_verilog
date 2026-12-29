@@ -245,6 +245,235 @@ Transaction sent to mailbox
 Transaction sent to mailbox
 
 
+// ----------------------------------------------------------------------------------------------------------------------------
+//                  Complete Test Bench              
+//-----------------------------------------------------------------------------------------------------------------------------
+
+
+
+// Code your testbench here
+// or browse Examples
+
+interface intff;
+  logic a;
+  logic b;
+  logic cin;
+  logic sum;
+  logic cout;
+  
+  modport mod(input a,b,cin,output sum,cout);
+  modport tb(input sum,cout, output a,b,cin); //driver perspective
+endinterface
+
+class transaction;
+  rand bit a;
+  rand bit b;
+  rand bit cin;
+  bit sum;
+  bit cout;
+endclass
+
+class generator;
+  transaction trans;
+  
+  mailbox #(transaction) gen2drv;
+  
+  function new(mailbox #(transaction) mbx);
+    gen2drv=mbx;
+  endfunction
+  
+  
+  task run();
+    repeat(8) begin
+      
+      trans=new();
+      
+      if(!trans.randomize())
+        $display("Randomization Failed");
+      else begin
+        gen2drv.put(trans);
+        
+      $display("Transaction sent to mailbox");
+    end
+    end
+  endtask
+endclass
+
+class driver;
+  virtual intff.tb vif;
+  transaction trans;
+  mailbox #(transaction) gen2drv;
+ function new(mailbox #(transaction) mbx,
+             virtual intff.tb vif);
+  this.gen2drv = mbx;
+  this.vif = vif;
+endfunction
+  
+  task run();
+    #1;   //---> wait for driver and dut  without the test cases will be failed
+    repeat(8) begin
+    gen2drv.get(trans);
+    vif.a=trans.a;
+    vif.b=trans.b;
+    vif.cin=trans.cin;
+      #1;
+    end
+  endtask
+endclass
+
+class monitor;
+  virtual intff.tb vif;
+  transaction trans;
+  mailbox #(transaction) mon2scb;
+  
+  function new(mailbox #(transaction) mbx2, virtual intff.tb vif);
+    this.mon2scb=mbx2;
+    this.vif=vif;
+  endfunction
+  
+  task run();
+    repeat(8) begin
+    trans =new();
+   // mon2scb=new(trans);
+    trans.a=vif.a;
+    trans.b=vif.b;
+    trans.cin=vif.cin;
+        trans.sum  = vif.sum;
+      trans.cout = vif.cout;
+      
+       mon2scb.put(trans);
+      $display("a=%0b| b=%0b| cin=%0b| sum=%0b |cout=%0b", trans.a,trans.b,trans.cin,trans.sum,trans.cout);
+      #2;
+    end
+  endtask
+endclass
+    
+ 
+class scoreboard;
+  transaction trans;
+  mailbox #(transaction) mon2scb;
+  
+  bit exp_sum;
+  bit exp_cout;
+  
+  function new(mailbox #(transaction) mbx);
+    this.mon2scb=mbx;
+  endfunction
+  
+  task run();
+    repeat(8)
+      
+      begin
+        mon2scb.get(trans);
+        exp_sum=trans.a^trans.b^trans.cin;
+        exp_cout=(trans.a&trans.b)|(trans.b&trans.cin)|(trans.a&trans.cin);
+        
+        if((exp_sum==trans.sum)&&(exp_cout==trans.cout))
+          $display("Test passed");
+        else
+          $display("test failed");
+      end
+  endtask
+endclass
+
+
+class environment;
+  transaction trans;
+  generator gen;
+  driver drv;
+  monitor mon;
+  scoreboard scb;
+  mailbox #(transaction) gen2drv;
+mailbox #(transaction) mon2scb;
+  virtual intff.tb vif;
+  
+  
+  function new(mailbox #(transaction) mbx,mailbox #(transaction) mbx2, virtual intff.tb vif);
+    this.gen2drv=mbx;
+    this.mon2scb=mbx2;
+    this.vif=vif;
+  endfunction
+  
+  task run();
+    
+     gen = new(gen2drv);
+drv = new(gen2drv, vif);
+mon = new(mon2scb, vif);
+scb = new(mon2scb);
+      
+      fork 
+        gen.run();
+        drv.run();
+        mon.run();
+        scb.run();
+      join
+  
+  endtask
+endclass
+    
+      
+  
+  
+
+
+module top;
+
+  intff intf();
+
+  full_adder dut(
+    intf.a, intf.b, intf.cin,
+    intf.sum, intf.cout
+  );
+
+  environment env;
+  mailbox #(transaction) mbx;
+  mailbox #(transaction) mbx2;
+  
+
+  initial begin
+    mbx = new();
+    mbx2 = new();
+    env = new(mbx,mbx2,intf);
+    env.run();
+    $finish;
+  end
+
+endmodule
+  
+ 
+  
+
+      
+  
+
+Transaction sent to mailbox
+Transaction sent to mailbox
+Transaction sent to mailbox
+Transaction sent to mailbox
+Transaction sent to mailbox
+Transaction sent to mailbox
+Transaction sent to mailbox
+Transaction sent to mailbox
+
+a=0| b=0| cin=0| sum=0 |cout=0
+Test passed
+a=1| b=1| cin=0| sum=0 |cout=1
+Test passed
+a=1| b=0| cin=0| sum=1 |cout=0
+Test passed
+a=1| b=0| cin=0| sum=1 |cout=0
+Test passed
+a=1| b=1| cin=0| sum=0 |cout=1
+Test passed
+a=1| b=1| cin=0| sum=0 |cout=1
+Test passed
+a=1| b=1| cin=0| sum=0 |cout=1
+Test passed
+a=1| b=1| cin=0| sum=0 |cout=1
+Test passed
+
+
+
 
   
 
